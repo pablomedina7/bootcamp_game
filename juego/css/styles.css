@@ -1,0 +1,296 @@
+:root {
+    /* ===== Paleta CODEPRO ===== */
+    --red: #ed1c24;
+    --white: #f1f1f9;
+    --lav: #cac9da;
+    --p1: #7964ce;
+    --p2: #4f4c7d;
+    --p3: #28274a;
+    --p4: #0f101f;
+
+    /* ===== Tokens UI ===== */
+    --bg: var(--p4);
+    --card: rgba(18, 26, 51, .82);
+    --border: rgba(202, 201, 218, .18);
+    --muted: rgba(241, 241, 249, .78);
+
+    --good: #35d07f;
+    --bad: var(--red);
+
+    --btn: rgba(79, 76, 125, .35);
+    --btnh: rgba(121, 100, 206, .35);
+
+    --shadow: 0 12px 40px rgba(0, 0, 0, .35);
+}
+
+/* ===== Base ===== */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, Arial;
+    color: var(--white);
+    background:
+        radial-gradient(900px 500px at 20% 10%, rgba(121, 100, 206, .35), transparent 60%),
+        radial-gradient(700px 400px at 80% 20%, rgba(237, 28, 36, .20), transparent 60%),
+        linear-gradient(180deg, var(--p4), #0b1020);
+    min-height: 100vh;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.wrap {
+    max-width: 1200px;
+    /* antes 980px */
+    margin: 0 auto;
+    padding: 40px 24px;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+}
+
+/* ===== Typography ===== */
+h1 {
+    margin: 0 0 8px;
+    font-size: 26px;
+}
+
+h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+/* ===== Layout helpers ===== */
+.hidden { display: none !important; }
+
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+@media (min-width: 900px) {
+    .grid {
+        grid-template-columns: 1.2fr .8fr;
+    }
+}
+
+.row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+.divider {
+    height: 1px;
+    background: rgba(202, 201, 218, .12);
+    margin: 14px 0;
+}
+
+/* ===== Brand header (logo + title) ===== */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 2px 12px;
+}
+
+.brand__logo {
+    height: 48px;
+    width: auto;
+    display: block;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .35));
+}
+
+.brand__text h1 {
+    margin: 0;
+    font-size: 26px;
+}
+
+/* ===== Pills, tags, kbd ===== */
+/* ===== Pills status (HUD) ===== */
+.pill--bad {
+  border-color: rgba(237, 28, 36, .75);
+  box-shadow: 0 0 0 3px rgba(237, 28, 36, .12) inset;
+}
+
+.pill--bad span {
+  color: var(--bad);
+  font-weight: 700;
+}
+
+.pill--good {
+  border-color: rgba(53, 208, 127, .75);
+  box-shadow: 0 0 0 3px rgba(53, 208, 127, .12) inset;
+}
+
+.pill--good span {
+  color: var(--good);
+  font-weight: 700;
+}
+
+
+.tag {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(202, 201, 218, .18);
+    background: rgba(15, 16, 31, .35);
+}
+
+.kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 3px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(202, 201, 218, .22);
+    background: rgba(15, 16, 31, .55);
+    color: var(--white);
+}
+
+/* ===== Buttons ===== */
+button {
+    cursor: pointer;
+    border: 1px solid rgba(202, 201, 218, .22);
+    background: var(--btn);
+    color: var(--white);
+    border-radius: 12px;
+    padding: 10px 12px;
+    transition: transform .06s ease, background .2s ease, border-color .2s ease;
+}
+
+button:hover {
+    background: var(--btnh);
+    border-color: rgba(202, 201, 218, .28);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* ===== Feedback box ===== */
+.big {
+    font-size: 18px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px dashed rgba(202, 201, 218, .25);
+    background: rgba(15, 16, 31, .55);
+}
+
+.ok {
+    border-color: rgba(53, 208, 127, .9);
+}
+
+.bad {
+    border-color: rgba(237, 28, 36, .85);
+}
+
+/* ===== Stars ===== */
+.stars {
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--p1);
+}
+
+/* ===== TAB form ===== */
+.formBox {
+    border: 1px solid rgba(202, 201, 218, .18);
+    background: rgba(15, 16, 31, .45);
+    border-radius: 14px;
+    padding: 12px;
+}
+
+.formRow {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 10px;
+    align-items: center;
+    margin: 10px 0;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(202, 201, 218, .22);
+    background: rgba(15, 16, 31, .55);
+    color: var(--white);
+    outline: none;
+}
+
+input:focus {
+    border-color: rgba(121, 100, 206, .65);
+    box-shadow: 0 0 0 3px rgba(121, 100, 206, .18);
+}
+
+/* ===== Small polish ===== */
+a {
+    color: var(--lav);
+}
+/* ===== Fail overlay (alert en pantalla) ===== */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.overlayCard {
+  width: min(520px, calc(100% - 32px));
+  background: rgba(18, 26, 51, .92);
+  border: 1px solid rgba(202, 201, 218, .22);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 18px 60px rgba(0,0,0,.45);
+  backdrop-filter: blur(10px);
+}
+
+.overlayTitle {
+  font-size: 22px;
+  margin: 0 0 8px;
+}
+
+.overlayMeta {
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.overlayCount {
+  font-size: 34px;
+  font-weight: 800;
+  margin-top: 12px;
+}
+
+.overlayBad {
+  border-color: rgba(237, 28, 36, .75);
+}
+
+.overlayBad .overlayTitle {
+  color: var(--bad);
+}

@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Misión Teclado — Modo Juego</title>
+
+    <!-- MISMO CSS que index.html -->
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="card">
+
+            <!-- MISMO HEADER que index.html -->
+            <header class="brand">
+                <img class="brand__logo" src="./assets/Penguin CodePro logo.png" alt="CODEPRO">
+                <div class="brand__text">
+                    <h1>🎮 Misión Teclado — Modo Juego</h1>
+                    <div class="muted">Taller virtual: aprende teclas, TAB y atajos jugando.</div>
+                </div>
+            </header>
+
+            <!-- MENU -->
+            <div id="screenMenu" style="margin-top:16px">
+                <div class="grid">
+                    <div class="card" style="background:rgba(15,16,31,.35)">
+                        <h2>📘 Historia</h2>
+                        <div class="muted">
+                            Eres el/la aprendiz del “Archivo Digital”. Para avanzar, debes completar misiones del
+                            teclado:
+                            <span class="kbd">ENTER</span>, <span class="kbd">TAB</span>, flechas y atajos como
+                            <span class="kbd">Ctrl</span>+<span class="kbd">C</span>.
+                        </div>
+                        <div class="divider"></div>
+                        <h2>🕹️ Elige modo</h2>
+                        <div class="row">
+                            <button id="btnPractice">Modo Práctica (sin vidas)</button>
+                            <button id="btnChallenge">Modo Desafío (3 vidas + estrellas)</button>
+                        </div>
+                        <div class="muted" style="margin-top:10px">
+                            Consejo: haz Práctica primero, luego Desafío.
+                        </div>
+                    </div>
+
+                    <div class="card" style="background:rgba(15,16,31,.35)">
+                        <h2>📚 Niveles</h2>
+                        <div class="muted">Completa en orden para desbloquear el final.</div>
+                        <div class="row" style="margin-top:10px">
+                            <span class="tag">1) Teclas básicas</span>
+                            <span class="tag">2) TAB en formulario</span>
+                            <span class="tag">3) Atajos</span>
+                        </div>
+                        <div class="divider"></div>
+                        <h2>🎯 Cómo ganas estrellas</h2>
+                        <div class="muted">
+                            ⭐⭐⭐ = rápido y con pocos errores<br />
+                            ⭐⭐ = bien (algunos errores o algo más lento)<br />
+                            ⭐ = completado con dificultad<br />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HUD + GAME -->
+            <div id="screenGame" class="hidden" style="margin-top:16px">
+                <div class="row">
+                    <div class="pill">Modo: <span id="hudMode">—</span></div>
+                    <div class="pill">Nivel: <span id="hudLevel">—</span></div>
+                    <div class="pill">Progreso: <span id="hudProgress">0/0</span></div>
+                    <div class="pill">Puntaje: <span id="hudScore">0</span></div>
+                    <div class="pill">Errores: <span id="hudMistakes">0</span></div>
+                    <div class="pill">Vidas: <span id="hudLives">∞</span></div>
+                    <div class="pill">Tiempo: <span id="hudTime">0s</span></div>
+                </div>
+
+                <div id="missionTitle" style="margin-top:14px; font-size:22px">—</div>
+                <div id="feedback" class="big">Haz clic aquí y luego realiza la misión.</div>
+
+                <!-- Special content area (TAB level) -->
+                <div id="specialArea" class="hidden" style="margin-top:12px"></div>
+
+                <div class="row" style="margin-top:12px">
+                    <button id="btnNext">Siguiente</button>
+                    <button id="btnRestartLevel">Reiniciar nivel</button>
+                    <button id="btnExit">Salir al menú</button>
+                </div>
+
+                <div class="muted" style="margin-top:10px">
+                    Nota: algunos atajos del sistema pueden no capturarse en el navegador.
+                </div>
+            </div>
+
+            <!-- RESULTS -->
+            <div id="screenResults" class="hidden" style="margin-top:16px">
+                <h2>🏁 Resultado</h2>
+                <div class="row">
+                    <div class="pill">Nivel: <span id="resLevel">—</span></div>
+                    <div class="pill">Puntaje: <span id="resScore">—</span></div>
+                    <div class="pill">Errores: <span id="resMistakes">—</span></div>
+                    <div class="pill">Tiempo: <span id="resTime">—</span></div>
+                    <div class="pill">Estrellas: <span class="stars" id="resStars">—</span></div>
+                </div>
+                <div class="row" style="margin-top:12px">
+                    <button id="btnPlayNextLevel">Jugar siguiente nivel</button>
+                    <button id="btnBackMenu">Volver al menú</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TU MISMO JS inline (sin cambios funcionales) -->
+    <script>
+        // ========= Config =========
+        const MAX_LIVES = 3;
+
+        const LEVELS = [
+            {
+                id: 1,
+                name: "Teclas básicas",
+                type: "missions",
+                missions: [
+                    { text: "Presiona ENTER", check: (e) => e.key === "Enter" },
+                    { text: "Presiona ESPACIO", check: (e) => e.code === "Space" },
+                    { text: "Presiona BACKSPACE", check: (e) => e.key === "Backspace" },
+                    { text: "Presiona una FLECHA (↑ ↓ ← →)", check: (e) => ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key) },
+                ]
+            },
+            {
+                id: 2,
+                name: "TAB en formulario",
+                type: "tabForm",
+                requiredTabs: 4,
+            },
+            {
+                id: 3,
+                name: "Atajos",
+                type: "missions",
+                missions: [
+                    { text: "Atajo: CTRL + C (copiar)", check: (e) => e.ctrlKey && e.key.toLowerCase() === "c" },
+                    { text: "Atajo: CTRL + V (pegar)", check: (e) => e.ctrlKey && e.key.toLowerCase() === "v" },
+                    { text: "Atajo: CTRL + Z (deshacer)", check: (e) => e.ctrlKey && e.key.toLowerCase() === "z" },
+                    { text: "Atajo: CTRL + S (guardar)", check: (e) => e.ctrlKey && e.key.toLowerCase() === "s" },
+                ]
+            }
+        ];
+
+        // ========= Estado =========
+        let mode = "practice";
+        let levelIndex = 0;
+
+        let missionIndex = 0;
+        let score = 0;
+        let mistakes = 0;
+        let lives = Infinity;
+
+        let started = false;
+        let timer = null;
+        let seconds = 0;
+
+        // TAB level tracking
+        let tabCount = 0;
+        let reachedEnd = false;
+
+        // ========= UI =========
+        const screenMenu = document.getElementById("screenMenu");
+        const screenGame = document.getElementById("screenGame");
+        const screenResults = document.getElementById("screenResults");
+
+        const hudMode = document.getElementById("hudMode");
+        const hudLevel = document.getElementById("hudLevel");
+        const hudProgress = document.getElementById("hudProgress");
+        const hudScore = document.getElementById("hudScore");
+        const hudMistakes = document.getElementById("hudMistakes");
+        const hudLives = document.getElementById("hudLives");
+        const hudTime = document.getElementById("hudTime");
+
+        const missionTitle = document.getElementById("missionTitle");
+        const feedback = document.getElementById("feedback");
+        const specialArea = document.getElementById("specialArea");
+
+        const resLevel = document.getElementById("resLevel");
+        const resScore = document.getElementById("resScore");
+        const resMistakes = document.getElementById("resMistakes");
+        const resTime = document.getElementById("resTime");
+        const resStars = document.getElementById("resStars");
+
+        function show(el) { el.classList.remove("hidden"); }
+        function hide(el) { el.classList.add("hidden"); }
+
+        function setFeedback(msg, state = "") {
+            feedback.textContent = msg;
+            feedback.classList.remove("ok", "bad");
+            if (state) feedback.classList.add(state);
+        }
+
+        function startTimer() {
+            stopTimer();
+            seconds = 0;
+            hudTime.textContent = "0s";
+            timer = setInterval(() => {
+                seconds++;
+                hudTime.textContent = `${seconds}s`;
+            }, 1000);
+        }
+        function stopTimer() {
+            if (timer) { clearInterval(timer); timer = null; }
+        }
+
+        function resetRun() {
+            missionIndex = 0;
+            score = 0;
+            mistakes = 0;
+            lives = (mode === "challenge") ? MAX_LIVES : Infinity;
+            started = true;
+
+            tabCount = 0;
+            reachedEnd = false;
+
+            hudMode.textContent = (mode === "challenge") ? "Desafío" : "Práctica";
+            hudScore.textContent = "0";
+            hudMistakes.textContent = "0";
+            hudLives.textContent = (lives === Infinity) ? "∞" : String(lives);
+
+            setFeedback("Haz clic aquí y luego realiza la misión.", "");
+            specialArea.innerHTML = "";
+            hide(specialArea);
+            startTimer();
+        }
+
+        function currentLevel() {
+            return LEVELS[levelIndex];
+        }
+
+        function renderMission() {
+            const lvl = currentLevel();
+            hudLevel.textContent = `${lvl.id}) ${lvl.name}`;
+
+            if (lvl.type === "missions") {
+                hudProgress.textContent = `${missionIndex + 1}/${lvl.missions.length}`;
+                missionTitle.textContent = `👉 ${lvl.missions[missionIndex].text}`;
+                hide(specialArea);
+                setFeedback("Esperando tu tecla…", "");
+            }
+
+            if (lvl.type === "tabForm") {
+                hudProgress.textContent = `1/1`;
+                missionTitle.textContent = "👉 Reto TAB: completa el formulario usando TAB";
+                buildTabForm();
+                show(specialArea);
+                setFeedback("Usa TAB para pasar por los campos. Al final, presiona ENTER en “Enviar”.", "");
+            }
+        }
+
+        function buildTabForm() {
+            specialArea.innerHTML = `
+        <div class="formBox">
+          <div class="muted" style="margin-bottom:8px">
+            Objetivo: usa <span class="kbd">TAB</span> (no mouse) para moverte por los campos.
+            Tabs usados: <span id="tabCount">0</span>
+          </div>
+          <div class="formRow"><div>Nombre</div><input id="f1" placeholder="Escribe tu nombre"/></div>
+          <div class="formRow"><div>Apellido</div><input id="f2" placeholder="Escribe tu apellido"/></div>
+          <div class="formRow"><div>Correo</div><input id="f3" placeholder="ejemplo@correo.com"/></div>
+          <div class="formRow"><div>Ciudad</div><input id="f4" placeholder="Tu ciudad"/></div>
+          <div class="row" style="margin-top:10px">
+            <button id="submitBtn" type="button">Enviar (ENTER)</button>
+            <span class="muted">Tip: Si te sales del foco, haz clic una vez dentro del primer campo.</span>
+          </div>
+        </div>
+      `;
+
+            setTimeout(() => document.getElementById("f1").focus(), 0);
+
+            const submitBtn = document.getElementById("submitBtn");
+            submitBtn.addEventListener("focus", () => { reachedEnd = true; });
+            submitBtn.addEventListener("click", () => {
+                setFeedback("Tip: intenta presionar ENTER sobre “Enviar”.", "bad");
+                mistake();
+            });
+        }
+
+        function addScore(points) {
+            score += points;
+            hudScore.textContent = String(score);
+        }
+
+        function mistake() {
+            mistakes++;
+            hudMistakes.textContent = String(mistakes);
+            if (mode === "challenge") {
+                lives--;
+                hudLives.textContent = String(lives);
+                if (lives <= 0) endLevel(false);
+            }
+        }
+
+        function completeStep() {
+            addScore(10);
+            setFeedback("✅ ¡Correcto! +10", "ok");
+
+            const lvl = currentLevel();
+            if (lvl.type === "missions") {
+                missionIndex++;
+                if (missionIndex >= lvl.missions.length) endLevel(true);
+                else setTimeout(renderMission, 450);
+            }
+            if (lvl.type === "tabForm") endLevel(true);
+        }
+
+        function starsForResult(won) {
+            if (mode === "practice") return "—";
+            if (!won) return "☆ ☆ ☆";
+            if (mistakes <= 1 && seconds <= 30) return "★ ★ ★";
+            if (mistakes <= 3 && seconds <= 60) return "★ ★ ☆";
+            return "★ ☆ ☆";
+        }
+
+        function endLevel(won) {
+            started = false;
+            stopTimer();
+
+            hide(screenGame);
+            show(screenResults);
+
+            const lvl = currentLevel();
+            resLevel.textContent = `${lvl.id}) ${lvl.name}`;
+            resScore.textContent = String(score);
+            resMistakes.textContent = String(mistakes);
+            resTime.textContent = `${seconds}s`;
+            resStars.textContent = starsForResult(won);
+
+            const msg = won
+                ? "✅ Nivel completado. ¡Sigues avanzando en el Archivo Digital!"
+                : "❌ Te quedaste sin vidas. Reinicia el nivel y prueba de nuevo.";
+            setFeedback(msg, won ? "ok" : "bad");
+        }
+
+        function startGame(selectedMode) {
+            mode = selectedMode;
+            levelIndex = 0;
+
+            hide(screenMenu);
+            hide(screenResults);
+            show(screenGame);
+
+            resetRun();
+            renderMission();
+        }
+
+        function playLevel(idx) {
+            levelIndex = Math.max(0, Math.min(idx, LEVELS.length - 1));
+            hide(screenMenu);
+            hide(screenResults);
+            show(screenGame);
+
+            resetRun();
+            renderMission();
+        }
+
+        // ========= Botones =========
+        document.getElementById("btnPractice").addEventListener("click", () => startGame("practice"));
+        document.getElementById("btnChallenge").addEventListener("click", () => startGame("challenge"));
+
+        document.getElementById("btnNext").addEventListener("click", () => {
+            if (!started) return;
+            setFeedback("⏭️ Saltado. Sigamos.", "");
+            mistake();
+            const lvl = currentLevel();
+            if (lvl.type === "missions") {
+                missionIndex = Math.min(missionIndex + 1, lvl.missions.length - 1);
+                renderMission();
+            } else {
+                endLevel(false);
+            }
+        });
+
+        document.getElementById("btnRestartLevel").addEventListener("click", () => {
+            playLevel(levelIndex);
+        });
+
+        document.getElementById("btnExit").addEventListener("click", () => {
+            started = false;
+            stopTimer();
+            hide(screenGame);
+            hide(screenResults);
+            show(screenMenu);
+            missionTitle.textContent = "—";
+            setFeedback("Volviste al menú.", "");
+        });
+
+        document.getElementById("btnBackMenu").addEventListener("click", () => {
+            hide(screenResults);
+            show(screenMenu);
+        });
+
+        document.getElementById("btnPlayNextLevel").addEventListener("click", () => {
+            const next = (mode === "practice" || resStars.textContent !== "☆ ☆ ☆") ? levelIndex + 1 : levelIndex;
+            if (next >= LEVELS.length) {
+                hide(screenResults);
+                show(screenMenu);
+                setFeedback("🏆 ¡Terminaste todos los niveles! Puedes repetir en modo Desafío.", "ok");
+                return;
+            }
+            playLevel(next);
+        });
+
+        // ========= Input de teclado =========
+        window.addEventListener("keydown", (e) => {
+            if (!started) return;
+
+            const lvl = currentLevel();
+
+            if (e.ctrlKey) e.preventDefault();
+
+            if (lvl.type === "tabForm") {
+                if (e.key === "Tab") {
+                    e.preventDefault();
+                    tabCount++;
+                    const tc = document.getElementById("tabCount");
+                    if (tc) tc.textContent = String(tabCount);
+
+                    const order = ["f1", "f2", "f3", "f4", "submitBtn"];
+                    const active = document.activeElement?.id;
+                    const i = Math.max(0, order.indexOf(active));
+                    const next = order[Math.min(i + 1, order.length - 1)];
+                    document.getElementById(next).focus();
+                    return;
+                }
+
+                if (e.key === "Enter") {
+                    const required = LEVELS[levelIndex].requiredTabs;
+                    const onSubmit = document.activeElement?.id === "submitBtn";
+                    if (onSubmit && tabCount >= required && reachedEnd) {
+                        completeStep();
+                    } else {
+                        setFeedback(`❌ Tip: llega al botón “Enviar” con TAB y luego presiona ENTER. (TABs: ${tabCount}/${required})`, "bad");
+                        mistake();
+                    }
+                }
+                return;
+            }
+
+            const mission = lvl.missions[missionIndex];
+
+            if (e.key === "Tab") e.preventDefault();
+
+            if (e.key === "Control") {
+                setFeedback("👍 Ahora, sin soltar Ctrl, presiona la letra indicada.", "");
+                return;
+            }
+
+            if (["Control", "Shift", "Alt", "Meta"].includes(e.key)) return;
+
+            const ok = mission.check(e);
+
+            if (ok) completeStep();
+            else {
+                setFeedback(`❌ No era esa. Detecté: key="${e.key}" code="${e.code}"`, "bad");
+                mistake();
+            }
+        });
+
+        setFeedback("Selecciona un modo para comenzar.", "");
+    </script>
+</body>
+
+</html>
