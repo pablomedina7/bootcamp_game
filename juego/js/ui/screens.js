@@ -2,6 +2,7 @@
 import { $, show, hide, setHTML } from "./dom.js";
 import { currentLevel, resetRun } from "../engine/state.js";
 import { startTimer, stopTimer } from "../engine/timer.js";
+import { getSystemVersionData } from "../levels/level4_windows.js";
 
 /* =========================================================
    Helpers / Progress / Guide
@@ -46,12 +47,7 @@ function levelGuideText(level) {
 - Ctrl+Z deshacer
 - Ctrl+S guardar`;
 
-  return `Nivel 4: Windows / Sistema (simulado)
-- Tecla Windows: abre Inicio
-- Win + E: Explorador
-- Win + D: Escritorio
-- Alt + Tab: cambiar de ventana
-Nota: el navegador no siempre detecta estas teclas, por eso se confirma manualmente.`;
+  return getSystemVersionData(level.systemVersion).guide;
 }
 
 /* =========================================================
@@ -84,6 +80,17 @@ export function renderMenu(state) {
 
         <h2>📚 Niveles</h2>
         <div class="muted">Desbloqueados: ${state.unlockedLevel + 1}/${state.levels.length}</div>
+        <div class="divider"></div>
+
+        <h2>🧩 Versión de comandos del sistema</h2>
+        <div class="muted">Elige si querés ver las consignas para Windows o macOS en el nivel 4.</div>
+        <div style="margin-top:10px">
+          <label for="systemVersion">Mostrar comandos de:</label>
+          <select id="systemVersion">
+            <option value="windows" ${state.systemVersion === "windows" ? "selected" : ""}>Windows</option>
+            <option value="mac" ${state.systemVersion === "mac" ? "selected" : ""}>macOS</option>
+          </select>
+        </div>
         <div class="row" style="margin-top:10px">
           ${state.levels
             .map(
@@ -140,6 +147,10 @@ export function renderMenu(state) {
     };
   });
 
+  menu.querySelector("#systemVersion").onchange = (e) => {
+    state.systemVersion = e.target.value;
+  };
+
   show($("#screenMenu"));
   hide($("#screenGame"));
   hide($("#screenResults"));
@@ -174,10 +185,19 @@ function startLevel(state) {
 
 export function renderGame(state) {
   const level = currentLevel(state);
+  const systemVersionData = getSystemVersionData(state.systemVersion);
+
+  if (level.id === 4) {
+    level.systemVersion = state.systemVersion;
+  }
 
   const missionText =
     level.type === "missions"
-      ? `👉 ${level.missions[state.missionIndex].text}`
+      ? `👉 ${
+          level.id === 4
+            ? systemVersionData.missions[state.missionIndex] || level.missions[state.missionIndex].text
+            : level.missions[state.missionIndex].text
+        }`
       : level.type === "tabForm"
       ? "👉 Reto TAB: completa el formulario usando TAB"
       : `👉 ${level.missions[state.missionIndex].text}`;
@@ -222,7 +242,12 @@ export function renderGame(state) {
     </div>
 
     <div class="muted" style="margin-top:10px">
-      Nota: algunos atajos del sistema (Win/Alt+Tab) no se detectan en navegador; se usan misiones guiadas.
+      ${
+        level.id === 4
+          ? `Versión activa: <strong>${systemVersionData.missionPrefix}</strong>.`
+          : ""
+      }
+      Nota: algunos atajos del sistema no se detectan en navegador; se usan misiones guiadas.
     </div>
   `
   );
