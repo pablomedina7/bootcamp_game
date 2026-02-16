@@ -47,9 +47,10 @@ function sendFile(res, filePath) {
 
 const server = http.createServer((req, res) => {
   const url = req.url || "/";
+  const pathname = decodeURIComponent(url.split("?")[0]);
 
   // Ruta inicio: "/" -> portal.html si existe, si no index.html
-  if (url === "/" || url === "") {
+  if (pathname === "/" || pathname === "") {
     const portal = path.join(ROOT, "portal.html");
     const index = path.join(ROOT, "index.html");
     if (fs.existsSync(portal)) return sendFile(res, portal);
@@ -61,7 +62,7 @@ const server = http.createServer((req, res) => {
   }
 
   // Alias: /jugar -> index.html
-  if (url === "/jugar") {
+  if (pathname === "/jugar" || pathname === "/jugar/") {
     const index = path.join(ROOT, "index.html");
     if (fs.existsSync(index)) return sendFile(res, index);
   }

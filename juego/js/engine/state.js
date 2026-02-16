@@ -20,6 +20,9 @@ export function createState({ levels }) {
         // TAB level
         tabCount: 0,
         reachedEnd: false,
+
+        // versión de comandos del sistema
+        systemVersion: "windows", // windows | mac
     };
 }
 
